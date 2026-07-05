@@ -13,8 +13,14 @@ Cloud security teams care deeply about least privilege. This project shows that 
 - Detects broad resource scope.
 - Flags sensitive actions without conditions.
 - Highlights `iam:PassRole` risk.
+- Detects public principals in trust or resource policies.
+- Checks whether sensitive actions require MFA conditions.
 - Generates a Markdown risk report.
 - Includes tests and sample data.
+
+## Example Report
+
+See [docs/examples/example_iam_risk_report.md](docs/examples/example_iam_risk_report.md) for a rendered sample finding report.
 
 ## Quick Start
 
@@ -29,8 +35,16 @@ python -m unittest discover -s tests -v
 - Cloud security fundamentals
 - AWS IAM policy review
 - Least-privilege thinking
+- Public trust-policy risk analysis
+- MFA control awareness
 - Python JSON processing
 - Security reporting
+
+## Documentation
+
+- [Case Study](docs/case-study.md)
+- [Interview Notes](INTERVIEW_NOTES.md)
+- [Example Report](docs/examples/example_iam_risk_report.md)
 
 ## Responsible Use
 

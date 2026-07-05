@@ -10,6 +10,12 @@
       "Effect": "Allow",
       "Action": ["secretsmanager:GetSecretValue"],
       "Resource": "*"
+    },
+    {
+      "Effect": "Allow",
+      "Principal": "*",
+      "Action": ["sts:AssumeRole"],
+      "Resource": "*"
     }
   ]
 }

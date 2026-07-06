@@ -1,5 +1,9 @@
 # Cloud IAM Risk Analyzer
 
+![Project Type](https://img.shields.io/badge/Project-Flagship-blue) ![Focus](https://img.shields.io/badge/Focus-Cloud%20Security-green) ![Difficulty](https://img.shields.io/badge/Difficulty-Advanced-orange)
+
+![Report preview](docs/screenshots/report-preview.png)
+
 Cloud IAM Risk Analyzer reviews AWS IAM policy JSON and flags risky permission patterns such as wildcard actions, wildcard resources, sensitive permissions without conditions, and dangerous `iam:PassRole` usage.
 
 ## Why Employers Like This

@@ -26,6 +26,10 @@ Cloud security teams care deeply about least privilege. This project shows that 
 
 See [docs/examples/example_iam_risk_report.md](docs/examples/example_iam_risk_report.md) for a rendered sample finding report.
 
+## Active Roadmap
+
+See [Roadmap](ROADMAP.md) for planned improvements and maintenance direction.
+
 ## Quick Start
 
 ```bash

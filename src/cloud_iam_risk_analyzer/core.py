@@ -25,6 +25,8 @@ def analyze_policy(policy: dict[str, Any], resource: str = "policy") -> list[Fin
     statements = policy.get("Statement", [])
     if isinstance(statements, dict):
         statements = [statements]
+    if not isinstance(statements, list):
+        raise ValueError("IAM policy Statement must be an object or array.")
 
     findings: list[Finding] = []
     for index, statement in enumerate(statements):
@@ -32,6 +34,8 @@ def analyze_policy(policy: dict[str, Any], resource: str = "policy") -> list[Fin
             continue
         actions = _as_list(statement.get("Action", []))
         resources = _as_list(statement.get("Resource", []))
+        not_actions = _as_list(statement.get("NotAction", [])) if "NotAction" in statement else []
+        not_resources = _as_list(statement.get("NotResource", [])) if "NotResource" in statement else []
         conditions = statement.get("Condition", {})
         label = f"{resource}:Statement[{index}]"
 
@@ -114,7 +118,48 @@ def analyze_policy(policy: dict[str, Any], resource: str = "policy") -> list[Fin
                 )
             )
 
-    return findings
+        if not_actions:
+            severity = "critical" if "*" in resources else "high"
+            findings.append(
+                Finding(
+                    "IAM-007",
+                    severity,
+                    "Broad Allow policy uses NotAction",
+                    label,
+                    f"NotAction={not_actions}; Resource={resources}",
+                    "Replace Allow/NotAction with an explicit allow-list of required actions.",
+                    "24 hours" if severity == "critical" else "24-72 hours",
+                )
+            )
+
+        if not_resources:
+            findings.append(
+                Finding(
+                    "IAM-008",
+                    "high",
+                    "Broad Allow policy uses NotResource",
+                    label,
+                    f"Action={actions}; NotResource={not_resources}",
+                    "Replace NotResource with explicitly scoped resource ARNs.",
+                    "24-72 hours",
+                )
+            )
+
+        if _has_account_root_principal(principal) and not _has_external_id(conditions):
+            findings.append(
+                Finding(
+                    "IAM-009",
+                    "medium",
+                    "Account-root trust lacks an ExternalId condition",
+                    label,
+                    f"Principal={principal}",
+                    "Validate the trusted account and require sts:ExternalId for third-party role assumption.",
+                    "14 days",
+                )
+            )
+
+    severity_order = {"critical": 0, "high": 1, "medium": 2, "low": 3}
+    return sorted(findings, key=lambda item: (severity_order.get(item.severity, 9), item.rule_id, item.resource))
 
 
 def risk_score(findings: list[Finding]) -> int:
@@ -132,10 +177,13 @@ def write_report(findings: list[Finding], path: str | Path) -> None:
 
 Risk score: **{risk_score(findings)}/100**
 
+Findings: **{len(findings)}**
+
 | Severity | Rule | Finding | Resource | SLA | Recommendation |
 | --- | --- | --- | --- | --- | --- |
 {rows or '| - | - | No findings | - | - | - |'}
 """
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
     Path(path).write_text(report, encoding="utf-8")
 
 
@@ -146,12 +194,13 @@ def _as_list(value: Any) -> list[str]:
 
 
 def _contains_sensitive_actions(actions: list[str]) -> bool:
-    sensitive = ("iam:", "kms:", "secretsmanager:", "sts:AssumeRole", "organizations:")
-    return any(action == "*" or action.startswith(sensitive) for action in actions)
+    sensitive = ("iam:", "kms:", "secretsmanager:", "sts:assumerole", "organizations:")
+    return any(action == "*" or action.lower().startswith(sensitive) for action in actions)
 
 
 def _allows_passrole(actions: list[str]) -> bool:
-    return "*" in actions or "iam:*" in actions or "iam:PassRole" in actions
+    normalized = {action.lower() for action in actions}
+    return "*" in normalized or "iam:*" in normalized or "iam:passrole" in normalized
 
 
 def _is_public_principal(principal: Any) -> bool:
@@ -165,3 +214,17 @@ def _is_public_principal(principal: Any) -> bool:
 def _requires_mfa(conditions: dict[str, Any]) -> bool:
     serialized = json.dumps(conditions).lower()
     return "aws:multifactorauthpresent" in serialized and "true" in serialized
+
+
+def _has_account_root_principal(principal: Any) -> bool:
+    values: list[str] = []
+    if isinstance(principal, str):
+        values = [principal]
+    elif isinstance(principal, dict):
+        for value in principal.values():
+            values.extend(_as_list(value))
+    return any(value.startswith("arn:aws:iam::") and value.endswith(":root") for value in values)
+
+
+def _has_external_id(conditions: dict[str, Any]) -> bool:
+    return "sts:externalid" in json.dumps(conditions).lower()

@@ -28,6 +28,9 @@ Cloud security teams care deeply about least privilege. This project shows that 
 - Highlights `iam:PassRole` risk.
 - Detects public principals in trust or resource policies.
 - Checks whether sensitive actions require MFA conditions.
+- Detects high-risk `Allow` statements using `NotAction` or `NotResource`.
+- Reviews account-root trusts for missing third-party `sts:ExternalId` controls.
+- Handles policy statements expressed as either objects or arrays and sorts findings by severity.
 - Generates a Markdown risk report.
 - Includes tests and sample data.
 
@@ -53,6 +56,7 @@ python -m unittest discover -s tests -v
 - AWS IAM policy review
 - Least-privilege thinking
 - Public trust-policy risk analysis
+- IAM policy edge cases (`NotAction`, `NotResource`, account-root trust)
 - MFA control awareness
 - Python JSON processing
 - Security reporting

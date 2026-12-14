@@ -1,14 +1,10 @@
-﻿# Cloud IAM Risk Analyzer
+# Cloud IAM Risk Analyzer
+
+[![CI](https://github.com/Khanu123/cloud-iam-risk-analyzer/actions/workflows/tests.yml/badge.svg)](https://github.com/Khanu123/cloud-iam-risk-analyzer/actions/workflows/tests.yml)
+![License](https://img.shields.io/badge/license-MIT-green)
 
 ![Report preview](docs/screenshots/report-preview.png)
 
-## At a glance
-
-| Area | Evidence |
-| --- | --- |
-| Strongest proof | AWS IAM policy checks, screenshot preview, sample policies, unit tests |
-| Start here | [docs/screenshots/report-preview.png](docs/screenshots/report-preview.png) |
-| Roadmap | [docs/roadmap.md](docs/roadmap.md) |
 Cloud IAM Risk Analyzer reviews AWS IAM policy JSON and flags risky permission patterns such as wildcard actions, wildcard resources, sensitive permissions without conditions, and dangerous `iam:PassRole` usage.
 
 ## Features
